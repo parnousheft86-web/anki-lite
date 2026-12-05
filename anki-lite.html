@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>کارت‌های مرور</title>
+<style>
+:root{--bg:#000;--fg:#e8e8e8;--mut:#9a9a9a;--panel:#161616;--line:#333;--new:#4aa3ff;--rep:#ff5c5c;--rem:#4ade80;--easy:#2f7de1;--good:#1f9d55;--hard:#e08a1e;--btn:#262626}
+@media(prefers-color-scheme:light){:root{--bg:#f5f5f5;--fg:#1a1a1a;--mut:#666;--panel:#fff;--line:#d0d0d0;--new:#1a62c4;--rep:#d02a2a;--rem:#168a45;--btn:#e4e4e4}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:Tahoma,"Vazirmatn","Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:48px;padding:0 16px;background:var(--btn);touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+section{height:100dvh;display:flex;flex-direction:column;max-width:900px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;border-bottom:1px solid var(--line)}
+.top h1{font-size:1.2rem;margin:0;flex:1}
+.back{width:48px;padding:0;font-size:1.5rem;background:transparent}
+.cnt{display:flex;gap:18px;flex:1;justify-content:center;font-size:1.15rem;font-weight:bold;direction:ltr}
+.c-new{color:var(--new)}.c-rep{color:var(--rep)}.c-rem{color:var(--rem)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px}
+.bar label{display:flex;align-items:center;gap:6px;min-height:48px;color:var(--mut)}
+.pri{background:var(--easy);color:#fff}
+#list{flex:1;overflow-y:auto;padding:0 14px 20px}
+.deck{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.deck .nm{font-size:1.1rem;font-weight:bold;width:100%;text-align:start;background:transparent;padding:6px 0;min-height:48px;word-break:break-word}
+.deck .ct{display:flex;gap:16px;margin:2px 0 8px;font-size:.95rem}
+.deck .ac{display:flex;gap:8px;flex-wrap:wrap}
+.deck .ac button{min-height:40px;font-size:.85rem}
+.empty{text-align:center;color:var(--mut);padding:40px 10px;line-height:2}
+#cardArea{flex:1;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;padding:20px;font-size:clamp(24px,6vw,40px);line-height:1.7;text-align:center;word-break:break-word}
+#cardArea div[dir]{min-height:1em}
+#ansHr{border:0;border-top:1px solid var(--line);width:100%;margin:20px 0}
+.act{padding:10px 12px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid var(--line)}
+.act .full{width:100%;min-height:56px;font-size:1.15rem;background:var(--btn)}
+.rates{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rates button{min-height:56px;font-size:1.1rem;color:#fff;font-weight:bold}
+#bEasy{background:var(--easy)}#bGood{background:var(--good)}#bHard{background:var(--hard)}
+#done{align-items:center;justify-content:center;text-align:center;padding:20px;gap:12px}
+#done h2{margin:0 0 8px}
+#done .st{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 24px;line-height:2.1;min-width:260px}
+#done .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 90px);background:#333;color:#fff;padding:10px 18px;border-radius:20px;z-index:9;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+
+<section id="home">
+  <div class="top"><h1>کارت‌های مرور</h1></div>
+  <div class="bar">
+    <button class="pri" id="btnImport">وارد کردن فایل‌ها</button>
+    <button id="btnExport">پشتیبان‌گیری</button>
+    <button id="btnRestore">بازیابی پشتیبان</button>
+    <label><input type="checkbox" id="shuf"> ترتیب تصادفی</label>
+    <input type="file" id="fileIn" multiple accept=".txt,.tsv,.csv" hidden>
+    <input type="file" id="fileBk" accept=".json,application/json" hidden>
+  </div>
+  <div id="list"></div>
+</section>
+
+<section id="study" hidden>
+  <div class="top">
+    <button class="back" id="btnBack" aria-label="بازگشت">&#8594;</button>
+    <div class="cnt"><span class="c-new" id="cNew">0</span><span class="c-rep" id="cRep">0</span><span class="c-rem" id="cRem">0</span></div>
+    <span style="width:48px"></span>
+  </div>
+  <div id="cardArea">
+    <div id="front" dir="auto"></div>
+    <hr id="ansHr" hidden>
+    <div id="back" dir="auto" hidden></div>
+  </div>
+  <div class="act">
+    <button class="full" id="btnShow">نمایش پاسخ</button>
+    <div class="rates" id="rates" hidden>
+      <button id="bEasy" disabled>آسان</button>
+      <button id="bGood" disabled>خوب</button>
+      <button id="bHard" disabled>سخت</button>
+    </div>
+  </div>
+</section>
+
+<section id="done" hidden>
+  <h2>🎉 آفرین! مرور تمام شد</h2>
+  <div class="st">
+    <div>کارت‌های انجام‌شده: <b id="sDone">0</b></div>
+    <div>تعداد «خوب»: <b id="sGood">0</b></div>
+    <div>تعداد «سخت»: <b id="sHard">0</b></div>
+  </div>
+  <div class="row">
+    <button class="pri" id="btnAgain">مرور دوباره</button>
+    <button id="btnHome">بازگشت به دسته‌ها</button>
+  </div>
+</section>
+
+<div id="toast" hidden></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='ankilite.v1';
+var S={decks:[],shuffle:false};
+var view='home',deck=null,q=[],state='front',lockUntil=0,stats={done:0,good:0,hard:0};
+function $(id){return document.getElementById(id)}
+
+/* ---------- storage ---------- */
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.decks)){S=o;S.shuffle=!!S.shuffle}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},3000)}
+
+/* ---------- parsing ---------- */
+function unq(s){if(s.length>1&&s.charAt(0)==='"'&&s.charAt(s.length-1)==='"')return s.slice(1,-1).replace(/""/g,'"');return s}
+function csvLine(l){var out=[],cur='',inq=false;
+  for(var i=0;i<l.length;i++){var ch=l.charAt(i);
+    if(inq){if(ch==='"'){if(l.charAt(i+1)==='"'){cur+='"';i++}else inq=false}else cur+=ch}
+    else if(ch==='"'&&cur==='')inq=true;
+    else if(ch===','){out.push(cur);cur=''}
+    else cur+=ch}
+  out.push(cur);return out}
+function parseText(t){
+  t=t.replace(/^\uFEFF/,'');
+  var lines=t.split(/\r\n|\r|\n/).filter(function(l){return l.trim()!==''&&l.charAt(0)!=='#'});
+  var tab=lines.some(function(l){return l.indexOf('\t')>-1});
+  var cards=[];
+  lines.forEach(function(l){
+    var a=tab?l.split('\t').map(unq):csvLine(l);
+    if(a.length>=2&&(a[0].trim()||a[1].trim()))cards.push({f:a[0],b:a[1],s:0});
+  });
+  return cards;
+}
+
+/* ---------- sanitizer + field rendering ---------- */
+var OK={BR:1,B:1,I:1,U:1,SPAN:1};
+function clean(node,out){
+  Array.prototype.forEach.call(node.childNodes,function(n){
+    if(n.nodeType===3)out.appendChild(document.createTextNode(n.nodeValue));
+    else if(n.nodeType===1){
+      var t=n.tagName.toUpperCase();
+      if(t==='SCRIPT'||t==='STYLE'||t==='IFRAME'||t==='OBJECT'||t==='EMBED')return;
+      if(OK[t]){var e=document.createElement(t.toLowerCase());if(t!=='BR')clean(n,e);out.appendChild(e)}
+      else clean(n,out);
+    }
+  });
+}
+function fill(el,html){
+  el.textContent='';
+  var body=new DOMParser().parseFromString('<body>'+html,'text/html').body;
+  var tmp=document.createElement('div');clean(body,tmp);
+  var line;
+  function nl(){line=document.createElement('div');line.setAttribute('dir','auto');el.appendChild(line)}
+  nl();
+  Array.prototype.slice.call(tmp.childNodes).forEach(function(n){
+    if(n.nodeName==='BR')nl();else line.appendChild(n);
+  });
+}
+
+/* ---------- home ---------- */
+function counts(d){var c={n:0,r:0,d:0};d.cards.forEach(function(x){if(x.s===2)c.d++;else if(x.s===1)c.r++;else c.n++});return c}
+function renderHome(){
+  var list=$('list');list.textContent='';
+  $('shuf').checked=S.shuffle;
+  if(!S.decks.length){var e=document.createElement('div');e.className='empty';e.textContent='هنوز دسته‌ای وجود ندارد. با دکمهٔ «وارد کردن فایل‌ها» یک یا چند فایل خروجی انکی (.txt / .tsv / .csv) انتخاب کنید.';list.appendChild(e);return}
+  S.decks.forEach(function(d,i){
+    var c=counts(d),box=document.createElement('div');box.className='deck';
+    var nm=document.createElement('button');nm.className='nm';nm.textContent=d.name;nm.setAttribute('dir','auto');nm.onclick=function(){startDeck(i)};
+    var ct=document.createElement('div');ct.className='ct';
+    ct.innerHTML='<span class="c-new">جدید: '+c.n+'</span><span class="c-rep">مرور: '+c.r+'</span><span class="c-rem">انجام‌شده: '+c.d+'</span>';
+    var ac=document.createElement('div');ac.className='ac';
+    var rb=document.createElement('button');rb.textContent='بازنشانی پیشرفت';
+    rb.onclick=function(){if(confirm('پیشرفت دستهٔ «'+d.name+'» بازنشانی شود؟')){d.cards.forEach(function(x){x.s=0});save();renderHome()}};
+    var db=document.createElement('button');db.textContent='حذف';
+    db.onclick=function(){if(confirm('دستهٔ «'+d.name+'» حذف شود؟')){S.decks.splice(i,1);save();renderHome()}};
+    ac.appendChild(rb);ac.appendChild(db);
+    box.appendChild(nm);box.appendChild(ct);box.appendChild(ac);list.appendChild(box);
+  });
+}
+function show(v){view=v;['home','study','done'].forEach(function(id){$(id).hidden=id!==v});if(v==='home')renderHome()}
+
+/* ---------- import / backup ---------- */
+function readFile(f){return new Promise(function(res){var r=new FileReader();r.onload=function(){res(String(r.result))};r.onerror=function(){res(null)};r.readAsText(f,'UTF-8')})}
+function putDeck(name,cards){
+  var d={name:name,cards:cards},ix=-1;
+  S.decks.forEach(function(x,i){if(x.name===name)ix=i});
+  if(ix>-1)S.decks[ix]=d;else S.decks.push(d);
+}
+$('btnImport').onclick=function(){$('fileIn').click()};
+$('fileIn').onchange=function(ev){
+  var files=Array.prototype.slice.call(ev.target.files||[]);
+  Promise.all(files.map(readFile)).then(function(texts){
+    var ok=0;
+    files.forEach(function(f,i){
+      if(texts[i]==null)return;
+      var cards=parseText(texts[i]);
+      if(cards.length){putDeck(f.name.replace(/\.[^.]+$/,''),cards);ok++}
+    });
+    save();renderHome();
+    toast(ok?(ok+' دسته وارد شد'):'کارتی در فایل‌ها پیدا نشد');
+    $('fileIn').value='';
+  });
+};
+$('btnExport').onclick=function(){
+  try{
+    var b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download='anki-lite-backup.json';document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+  }catch(e){toast('خطا در پشتیبان‌گیری')}
+};
+$('btnRestore').onclick=function(){$('fileBk').click()};
+$('fileBk').onchange=function(ev){
+  var f=ev.target.files&&ev.target.files[0];if(!f)return;
+  readFile(f).then(function(t){
+    try{
+      var o=JSON.parse(t);if(!o||!Array.isArray(o.decks))throw 0;
+      o.decks.forEach(function(d){
+        if(d&&typeof d.name==='string'&&Array.isArray(d.cards))
+          putDeck(d.name,d.cards.map(function(c){return{f:String(c.f||''),b:String(c.b||''),s:c.s===1||c.s===2?c.s:0}}));
+      });
+      save();renderHome();toast('پشتیبان بازیابی شد');
+    }catch(e){toast('فایل پشتیبان نامعتبر است')}
+    $('fileBk').value='';
+  });
+};
+$('shuf').onchange=function(){S.shuffle=this.checked;save()};
+
+/* ---------- study: state machine ---------- */
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function startDeck(i){
+  var d=S.decks[i];if(!d||!d.cards.length){toast('این دسته کارتی ندارد');return}
+  deck=d;
+  var has=d.cards.some(function(c){return c.s!==2});
+  if(!has)d.cards.forEach(function(c){c.s=0});
+  startRound(false);
+}
+function startRound(all){
+  var ids=[];deck.cards.forEach(function(c,i){if(all||c.s!==2)ids.push(i)});
+  if(S.shuffle)shuffle(ids);
+  q=ids.map(function(i){return{id:i,ret:false,left:0}});
+  stats={done:0,good:0,hard:0};
+  lockUntil=0;state='front';
+  show('study');
+  render();
+}
+function render(){
+  if(!q.length){endRound();return}
+  var e=q[0],c=deck.cards[e.id];
+  fill($('front'),c.f);
+  var bk=$('back'),hr=$('ansHr');
+  if(state==='back'){fill(bk,c.b);hr.hidden=false;bk.hidden=false}
+  else{bk.textContent='';bk.hidden=true;hr.hidden=true}
+  $('btnShow').hidden=state!=='front';
+  $('rates').hidden=state!=='back';
+  ['bEasy','bGood','bHard'].forEach(function(id){$(id).disabled=state!=='back'});
+  var n=0,r=0;q.forEach(function(x){if(x.ret)r++;else n++});
+  $('cNew').textContent=n;$('cRep').textContent=r;$('cRem').textContent=q.length;
+  $('cardArea').scrollTop=0;
+}
+function showAnswer(){
+  if(view!=='study'||state!=='front'||!q.length)return;
+  state='back';render();
+}
+function ins(entry,n){q.splice(Math.min(n,q.length),0,entry)}
+function finish(c){c.s=2;stats.done++}
+function rate(k){
+  if(view!=='study'||state!=='back'||Date.now()<lockUntil||!q.length)return;
+  lockUntil=Date.now()+150;
+  var e=q.shift(),c=deck.cards[e.id];
+  if(k==='easy'){finish(c)}
+  else if(k==='good'){
+    stats.good++;
+    if(!e.ret){c.s=1;ins({id:e.id,ret:true,left:0},5)}
+    else if(e.left>0){c.s=1;ins({id:e.id,ret:true,left:e.left-1},5)}
+    else finish(c);
+  }else{
+    stats.hard++;c.s=1;
+    ins({id:e.id,ret:true,left:1},3);
+  }
+  save();
+  state='front';
+  if(!q.length)endRound();else render();
+}
+function endRound(){
+  $('sDone').textContent=stats.done;$('sGood').textContent=stats.good;$('sHard').textContent=stats.hard;
+  save();show('done');
+}
+
+$('btnShow').onclick=showAnswer;
+$('bEasy').onclick=function(){rate('easy')};
+$('bGood').onclick=function(){rate('good')};
+$('bHard').onclick=function(){rate('hard')};
+$('btnBack').onclick=function(){show('home')};
+$('btnHome').onclick=function(){show('home')};
+$('btnAgain').onclick=function(){deck.cards.forEach(function(c){c.s=0});save();startRound(true)};
+
+document.addEventListener('keydown',function(ev){
+  if(view!=='study')return;
+  if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();if(!ev.repeat)showAnswer()}
+  else if(ev.key==='1')rate('easy');
+  else if(ev.key==='2')rate('good');
+  else if(ev.key==='3')rate('hard');
+  else if(ev.key==='Escape')show('home');
+});
+
+load();
+show('home');
+})();
+</script>
+</body>
+</html>
